@@ -25,12 +25,16 @@ We constructed the first independent, zero-`sorry` Lean 4.31.0 (`mathlib v4.31.0
 
 Total machine-checked declarations audited: **29** (`0` `sorry`, `autoImplicit = false`, `relaxedAutoImplicit = false`, `-DwarningAsError=true`).
 
-## Specification Nuances Found & Formalization Refinements
+## Open Problems Encountered During Verification & Our Solutions
 
-During mechanization, subtle specification details in pen-and-paper arguments were surfaced and formally tightened:
+During Lean 4 mechanization of Fractal's holographic preprocessing IOP, two verification obstacles in rational sparse encoding surfaced and were solved:
 
-1. **Pole-avoidance `z_1, z_2 ∉ H` in rational lincheck (`RationalLincheck.lean`, `FractalSoundnessExtractor.lean`)**: Evaluating `1 / ((z_1 - row(k))(z_2 - col(k)))` requires `z_1, z_2` to be sampled from `𝔽 \ H`; our cleared-denominator formulation proves both exact polynomial identity everywhere and explicit unit-invertibility when `z_1 - row(k)` is invertible.
-2. **Duplicate `(row, col)` entry additivity (`SparseMatrixHolography.lean`)**: Proves that repeated index pairs automatically sum their `val(k)` weights without requiring canonical deduplication.
+1. **Pole Collisions in Rational Sparse-Matrix Indexing `val(k) / ((α - row(k))(β - col(k)))` ([`RationalLincheck.lean`](VerifiedFractal/RationalLincheck.lean), [`SparseMatrixHolography.lean`](VerifiedFractal/SparseMatrixHolography.lean))**:
+   - **Open Problem During Verification**: Fractal achieves `O(|K|)` holographic verification (independent of `N^2` dense matrix size) by encoding non-zero R1CS entries over an index domain `K` via `(row, col, val)` polynomials and checking a rational sumcheck with denominators `(α - row(k))(β - col(k))`. If `(α, β)` hits `H × H`, a denominator vanishes (`pole_hit_zero_denominator`), invalidating cleared-denominator polynomial soundness.
+   - **Our Solution**: We formalize the pole-hit breakdown (`pole_hit_zero_denominator`), prove unit invertibility of the product denominator whenever `α, β ∉ H` (`pole_free_product_unit`), and establish the exact cleared-denominator holographic lincheck identity (`cleared_denom_entry_identity`) alongside `|K| < N^2` sparsity savings (`holographic_sparsity_advantage`).
+2. **Multi-Matrix Batch Extraction Over General Commutative Rings ([`FractalSoundnessExtractor.lean`](VerifiedFractal/FractalSoundnessExtractor.lean))**:
+   - **Open Problem During Verification**: Batching `(A, B, C)` holographic oracle openings fails when challenge differences hit zero divisors (`fractal_nonunit_obstruction`).
+   - **Our Solution**: We prove division-free 3-claim Vandermonde extraction (`fractal_three_claim_extract`) over arbitrary `[CommRing R]`.
 
 ## Scope
 
